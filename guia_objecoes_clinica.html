@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guia de Objeções — Clínica Nunes Rabelo</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #F4F7FA; color: #1a1a1a; min-height: 100vh; }
+
+  header { background: #0B1D3A; padding: 1.2rem 1.5rem; display: flex; align-items: center; gap: 14px; position: sticky; top: 0; z-index: 10; box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
+  .logo { background: #0D7377; border-radius: 50%; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; color: #fff; flex-shrink: 0; }
+  .header-text h1 { font-size: 16px; font-weight: 600; color: #fff; }
+  .header-text p { font-size: 12px; color: #8fa8c8; margin-top: 1px; }
+
+  .container { max-width: 780px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 1.5rem; }
+  .stat { background: #fff; border-radius: 10px; padding: 14px; text-align: center; border: 1px solid #e8eef6; }
+  .stat-num { font-size: 24px; font-weight: 600; color: #0B1D3A; }
+  .stat-label { font-size: 12px; color: #6b7a99; margin-top: 3px; }
+
+  .search-area { margin-bottom: 1.2rem; }
+  .search-box { display: flex; align-items: center; gap: 10px; background: #fff; border: 1.5px solid #d0daea; border-radius: 12px; padding: 11px 16px; transition: border-color 0.2s; }
+  .search-box:focus-within { border-color: #0D7377; }
+  .search-box i { font-size: 18px; color: #6b7a99; }
+  .search-box input { border: none; outline: none; background: transparent; font-size: 15px; color: #1a1a1a; flex: 1; font-family: inherit; }
+  .search-box input::placeholder { color: #aab4c4; }
+
+  .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .filter-btn { background: #fff; border: 1px solid #d0daea; border-radius: 20px; padding: 6px 16px; font-size: 13px; color: #6b7a99; cursor: pointer; transition: all 0.15s; font-family: inherit; }
+  .filter-btn:hover { border-color: #0D7377; color: #0D7377; }
+  .filter-btn.active { background: #0B1D3A; border-color: #0B1D3A; color: #fff; }
+
+  .results-count { font-size: 13px; color: #6b7a99; margin-bottom: 10px; }
+
+  .card { background: #fff; border: 1px solid #e8eef6; border-radius: 12px; margin-bottom: 10px; overflow: hidden; cursor: pointer; transition: border-color 0.15s, box-shadow 0.15s; }
+  .card:hover { border-color: #b0c4de; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+  .card.open { border-color: #0D7377; }
+
+  .card-header { display: flex; align-items: center; gap: 12px; padding: 14px 16px; }
+  .cat-badge { font-size: 11px; font-weight: 600; padding: 4px 11px; border-radius: 20px; white-space: nowrap; flex-shrink: 0; }
+  .cat-financeiro { background: #FAEEDA; color: #633806; }
+  .cat-tempo { background: #E6F1FB; color: #0C447C; }
+  .cat-descrenca { background: #EEEDFE; color: #3C3489; }
+  .cat-decisao { background: #E1F5EE; color: #085041; }
+  .cat-medica { background: #FAECE7; color: #712B13; }
+
+  .obj-text { font-size: 14px; font-weight: 500; color: #1a1a1a; flex: 1; }
+  .chevron { font-size: 16px; color: #6b7a99; transition: transform 0.2s; flex-shrink: 0; }
+  .card.open .chevron { transform: rotate(180deg); }
+
+  .card-body { display: none; border-top: 1px solid #e8eef6; }
+  .card.open .card-body { display: block; }
+
+  .section { padding: 14px 16px; border-bottom: 1px solid #f0f4f8; }
+  .section:last-child { border-bottom: none; }
+  .section-label { font-size: 11px; font-weight: 600; color: #6b7a99; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+  .section-label i { font-size: 14px; }
+
+  .entendimento { font-size: 13.5px; color: #444; line-height: 1.6; }
+
+  .resposta { font-size: 14px; color: #1a1a1a; line-height: 1.7; font-style: italic; background: #f0fafa; border-left: 3px solid #0D7377; border-radius: 0 8px 8px 0; padding: 12px 14px; }
+
+  .proximo { font-size: 13px; color: #1B5E20; line-height: 1.6; background: #E8F5E9; border-radius: 8px; padding: 10px 14px; display: flex; gap: 8px; align-items: flex-start; }
+  .proximo i { font-size: 15px; flex-shrink: 0; margin-top: 1px; }
+
+  .empty { text-align: center; padding: 3rem 1rem; color: #6b7a99; font-size: 14px; }
+  .empty i { font-size: 36px; display: block; margin-bottom: 12px; color: #b0c4de; }
+
+  .tip { background: #fff8e1; border: 1px solid #ffe082; border-radius: 10px; padding: 12px 16px; margin-bottom: 1.5rem; font-size: 13px; color: #5d4037; display: flex; gap: 10px; align-items: flex-start; }
+  .tip i { font-size: 16px; color: #f9a825; flex-shrink: 0; margin-top: 1px; }
+
+  @media (max-width: 500px) {
+    .stats { grid-template-columns: repeat(3, 1fr); }
+    .stat-num { font-size: 20px; }
+    .cat-badge { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">NR</div>
+  <div class="header-text">
+    <h1>Guia de Objeções — Secretárias</h1>
+    <p>Clínica Nunes Rabelo · Dor & Neuro · Uso interno</p>
+  </div>
+</header>
+
+<div class="container">
+
+  <div class="stats">
+    <div class="stat"><div class="stat-num" id="total-count">18</div><div class="stat-label">Objeções mapeadas</div></div>
+    <div class="stat"><div class="stat-num">5</div><div class="stat-label">Categorias</div></div>
+    <div class="stat"><div class="stat-num" id="filtered-count">18</div><div class="stat-label">Exibindo agora</div></div>
+  </div>
+
+  <div class="tip">
+    <i class="ti ti-bulb"></i>
+    <span>Digite o que o paciente falou no campo abaixo, ou filtre por categoria. Clique na objeção para ver como responder.</span>
+  </div>
+
+  <div class="search-area">
+    <div class="search-box">
+      <i class="ti ti-search"></i>
+      <input type="text" id="search" placeholder="Ex: está caro, não tenho tempo, já tentei de tudo..." autocomplete="off">
+    </div>
+    <div class="filters">
+      <button class="filter-btn active" data-cat="todos">Todas</button>
+      <button class="filter-btn" data-cat="financeiro">💰 Financeiro</button>
+      <button class="filter-btn" data-cat="tempo">⏱ Tempo / Logística</button>
+      <button class="filter-btn" data-cat="descrenca">😔 Descrença</button>
+      <button class="filter-btn" data-cat="decisao">🤔 Decisão</button>
+      <button class="filter-btn" data-cat="medica">🩺 Dúvida médica</button>
+    </div>
+  </div>
+
+  <div class="results-count" id="results-count">Mostrando todas as 18 objeções</div>
+  <div id="list"></div>
+
+</div>
+
+<script>
+const objecoes = [
+  { cat:"financeiro", obj:"Está caro / O valor é muito alto", entendimento:"O paciente ainda não enxergou o valor do tratamento. Não é sobre dinheiro — é sobre percepção de benefício. Ancore no custo da dor versus o custo do investimento.", resposta:"\"Eu entendo, [nome]. Vou te ajudar a pensar nisso. Quanto você já gastou tentando resolver essa dor — remédios, consultas, dias sem trabalhar? O nosso programa é um investimento com acompanhamento médico completo, que inclui retornos, por 3 meses. Posso te explicar como funciona o parcelamento?\"", proximo:"Apresentar o programa Básico como alternativa, ou detalhar as formas de parcelamento disponíveis." },
+  { cat:"financeiro", obj:"Não tenho dinheiro agora / Está apertado no momento", entendimento:"Situação financeira real — não force o fechamento. Ofereça uma saída que mantenha o relacionamento.", resposta:"\"Sem problema, [nome]. Vou deixar anotado aqui e posso te ligar quando você estiver mais tranquilo. Posso também te explicar as formas de parcelamento para que você já saiba como funciona quando chegar o momento.\"", proximo:"Agendar retorno de contato em 15 ou 30 dias. Registrar no sistema." },
+  { cat:"financeiro", obj:"Quero saber o preço antes de agendar a consulta", entendimento:"Paciente tenta filtrar pelo preço antes de entender o valor. O preço depende do diagnóstico definido na consulta.", resposta:"\"Eu entendo, [nome]! O valor do tratamento depende do protocolo que o Dr. Nicollas vai indicar para o seu caso específico na consulta. Mas posso te adiantar que trabalhamos com programas variados, com parcelamento. A consulta é o ponto de partida para a gente entender o que faz sentido para você.\"", proximo:"Oferecer agendamento da consulta e reforçar que é ela que define o caminho." },
+  { cat:"financeiro", obj:"Vou pensar e te retorno", entendimento:"Geralmente significa que há uma objeção não dita — preço, medo, ou falta de urgência. Tente descobrir o real motivo antes de encerrar.", resposta:"\"Claro, [nome]! Só me conta — tem alguma dúvida específica que ficou? Posso te ajudar agora para você pensar com mais informação.\"", proximo:"Se não abrir a objeção real, combinar data e hora para retornar o contato — não deixe sem follow-up." },
+  { cat:"tempo", obj:"Não tenho tempo / Trabalho muito", entendimento:"O paciente não consegue visualizar como encaixar o tratamento na rotina. Mostre que é mais flexível do que ele imagina.", resposta:"\"Entendo, [nome], essa é uma preocupação muito comum. Os atendimentos são de 1 a 2 vezes por semana e a duração de cada sessão é curta. Muitos pacientes nossos trabalham o dia todo e conseguem encaixar. Qual é o seu horário mais livre? A gente tenta montar a agenda ao seu redor.\"", proximo:"Tentar já sugerir um horário disponível que se encaixe na rotina do paciente." },
+  { cat:"tempo", obj:"Fica longe / Tenho dificuldade de locomoção", entendimento:"Barreira prática real. Valide e explore soluções sem minimizar a dificuldade.", resposta:"\"Faz sentido, [nome]. Onde você está localizado? Como o tratamento é concentrado em 1 a 2 visitas por semana, acaba sendo mais fácil de organizar do que parece. Tem alguém que poderia te acompanhar nas primeiras vezes?\"", proximo:"Se a barreira for real, verificar se há horários mais convenientes ou sugerir o acompanhamento de familiar." },
+  { cat:"tempo", obj:"Posso remarcar? / Preciso cancelar", entendimento:"Paciente que está remarcando com frequência pode estar em risco de abandono. Investigue se é logística ou desmotivação.", resposta:"\"Claro, [nome], sem problema! Qual seria o melhor horário para você? Só queria aproveitar para perguntar — como você está se sentindo com o tratamento até aqui? Tem alguma dificuldade que eu possa ajudar?\"", proximo:"Reagendar e registrar. Se for o segundo ou terceiro cancelamento, acionar o protocolo de risco de abandono." },
+  { cat:"descrenca", obj:"Já tentei tudo e não melhorei", entendimento:"Paciente com histórico de frustração — está com a guarda alta. Não discorde e não prometa cura. Valide a experiência dele.", resposta:"\"Eu acredito em você, [nome], e entendo o quanto isso é desgastante. O Dr. Nicollas trabalha com tecnologias de neuromodulação e tratamento da dor que são diferentes do que você provavelmente já tentou. O objetivo não é uma promessa milagrosa — é entender o seu caso e montar um protocolo específico para você. Vale uma conversa sem compromisso.\"", proximo:"Oferecer a consulta como uma avaliação, sem pressão de fechamento imediato." },
+  { cat:"descrenca", obj:"Não acredito que vai funcionar / Sou cético", entendimento:"Ceticismo geralmente vem de experiências ruins anteriores ou de desconhecimento das tecnologias. Use dados ou depoimentos.", resposta:"\"É completamente natural ter esse questionamento, [nome]. Todos os nossos protocolos são baseados em evidências científicas. Na consulta, o Dr. Nicollas vai te explicar como cada tecnologia funciona e o que esperar. Muitos pacientes chegam céticos e ficam surpresos com os resultados. Que tal uma conversa para você avaliar por conta própria?\"", proximo:"Oferecer consulta. Se disponível, compartilhar depoimento de paciente com perfil semelhante." },
+  { cat:"descrenca", obj:"Em quanto tempo vou ver resultado?", entendimento:"Paciente ansioso, provavelmente com dor intensa ou histórico longo. Seja honesto e realista — evite prometer prazos exatos.", resposta:"\"Essa é uma pergunta muito importante, [nome]. O tempo de resposta varia de acordo com o diagnóstico e o protocolo indicado pelo Dr. Nicollas. De modo geral, nossos pacientes começam a perceber mudanças ao longo das primeiras semanas. Na consulta, o médico vai te dar uma expectativa real para o seu caso.\"", proximo:"Reforçar que a consulta é o momento de estabelecer expectativas corretas." },
+  { cat:"decisao", obj:"Preciso falar com meu marido / esposa / família", entendimento:"O decisor real não está na conversa. Não force — inclua.", resposta:"\"Claro, [nome], faz todo sentido envolver quem está do seu lado. Posso te enviar um resumo do programa por WhatsApp para você mostrar para ele/ela? E se quiser, podemos agendar a consulta para vocês virem juntos — é bem-vindo!\"", proximo:"Enviar material resumido por WhatsApp. Oferecer agendamento com acompanhante." },
+  { cat:"decisao", obj:"Vou pesquisar mais antes de decidir", entendimento:"Paciente ainda em fase de consideração. Não dispute — posicione a clínica como a melhor escolha e deixe a porta aberta.", resposta:"\"Com certeza, pesquisar é sempre uma boa ideia! Só quero te contar que o Dr. Nicollas é especialista em dor e neuromodulação, com protocolos de tecnologia que não são oferecidos em qualquer clínica. Se tiver dúvidas durante a pesquisa, pode me chamar. E quando estiver pronto, é só me falar que a gente agiliza o agendamento.\"", proximo:"Registrar o interesse e programar follow-up em 5 a 7 dias." },
+  { cat:"decisao", obj:"Me manda mais informações / Vai me mandar material?", entendimento:"Pode ser interesse real ou uma forma de adiar a decisão. Envie, mas mantenha o próximo passo claro.", resposta:"\"Claro! Vou te mandar agora. E já te adianto: nosso material explica bem os programas e os resultados que já vimos. Quando você tiver lido, posso te ligar amanhã para tirar qualquer dúvida?\"", proximo:"Enviar material e já combinar um horário de retorno — não deixe sem follow-up." },
+  { cat:"medica", obj:"Meu médico disse que só cirurgia resolve", entendimento:"Conflito de orientação médica — não contradiga o médico anterior. Posicione como uma avaliação complementar.", resposta:"\"Entendo, [nome]. O Dr. Nicollas não vai contradizer a orientação do seu médico — vai fazer uma avaliação independente. Muitos pacientes chegam com indicação de cirurgia e, após avaliação, conseguem bons resultados com protocolos conservadores. Vale a consulta para ter uma segunda opinião especializada.\"", proximo:"Oferecer consulta como segunda opinião, sem prometer que vai substituir a cirurgia." },
+  { cat:"medica", obj:"Tenho medo de injeção / Do procedimento", entendimento:"Medo real e legítimo. Não minimize — acolha e informe.", resposta:"\"Seu medo é completamente compreensível, [nome]. Os procedimentos são feitos com muito cuidado e o conforto do paciente é prioridade. Na consulta, o Dr. Nicollas vai te explicar cada passo antes de qualquer coisa. Nenhum procedimento é feito sem você estar confortável e informado.\"", proximo:"Reforçar o acolhimento e a segurança do ambiente clínico." },
+  { cat:"medica", obj:"O tratamento substitui minha medicação?", entendimento:"Dúvida clínica — não responda afirmativamente. Apenas o médico pode responder.", resposta:"\"Essa é uma pergunta muito importante, [nome], e só o Dr. Nicollas pode responder com segurança para o seu caso. O que posso te dizer é que muitos pacientes relatam redução na necessidade de medicação ao longo do tratamento, mas qualquer ajuste é feito pelo médico.\"", proximo:"Direcionar a resposta para a consulta médica." },
+  { cat:"medica", obj:"Posso continuar trabalhando / minha rotina normal?", entendimento:"Paciente com medo de que o tratamento seja incapacitante. Tranquilize com base nos protocolos da clínica.", resposta:"\"Sim, [nome]! Na grande maioria dos casos, os pacientes continuam com a rotina normal. Os tratamentos são feitos aqui na clínica e você vai embora em seguida. Qualquer orientação específica o Dr. Nicollas vai passar na consulta.\"", proximo:"Reforçar que a consulta vai dar orientações personalizadas." },
+  { cat:"medica", obj:"Que documentos levar? / Preciso trazer exames?", entendimento:"Dúvida operacional — responda de forma clara e acolhedora.", resposta:"\"Ótima pergunta, [nome]! Pode trazer todos os exames que tiver, mesmo os mais antigos — ajudam muito o Dr. Nicollas a entender seu histórico. Se não tiver nenhum, não tem problema. Também peço que traga uma lista dos medicamentos que usa atualmente.\"", proximo:"Confirmar o agendamento e enviar lembrete com as orientações de preparo." }
+];
+
+const catLabels = { financeiro:"Financeiro", tempo:"Tempo / Logística", descrenca:"Descrença", decisao:"Decisão", medica:"Dúvida médica" };
+let activeFilter = "todos", searchTerm = "";
+
+function render() {
+  const list = document.getElementById("list");
+  const filtered = objecoes.filter(o => {
+    const matchCat = activeFilter === "todos" || o.cat === activeFilter;
+    const matchSearch = !searchTerm || o.obj.toLowerCase().includes(searchTerm) || o.entendimento.toLowerCase().includes(searchTerm) || o.resposta.toLowerCase().includes(searchTerm);
+    return matchCat && matchSearch;
+  });
+  document.getElementById("filtered-count").textContent = filtered.length;
+  document.getElementById("results-count").textContent = filtered.length === objecoes.length ? "Mostrando todas as " + objecoes.length + " objeções" : "Mostrando " + filtered.length + " de " + objecoes.length + " objeções";
+  if (!filtered.length) { list.innerHTML = '<div class="empty"><i class="ti ti-mood-empty"></i>Nenhuma objeção encontrada.<br>Tente outros termos ou categorias.</div>'; return; }
+  list.innerHTML = filtered.map((o,i) => `
+    <div class="card" onclick="this.classList.toggle('open')">
+      <div class="card-header">
+        <span class="cat-badge cat-${o.cat}">${catLabels[o.cat]}</span>
+        <span class="obj-text">${o.obj}</span>
+        <i class="ti ti-chevron-down chevron"></i>
+      </div>
+      <div class="card-body">
+        <div class="section">
+          <div class="section-label"><i class="ti ti-brain"></i>Por que o paciente diz isso</div>
+          <div class="entendimento">${o.entendimento}</div>
+        </div>
+        <div class="section">
+          <div class="section-label"><i class="ti ti-message-circle"></i>O que responder</div>
+          <div class="resposta">${o.resposta}</div>
+        </div>
+        <div class="section">
+          <div class="section-label"><i class="ti ti-arrow-right"></i>Próximo passo</div>
+          <div class="proximo"><i class="ti ti-circle-check"></i>${o.proximo}</div>
+        </div>
+      </div>
+    </div>`).join("");
+}
+
+document.getElementById("search").addEventListener("input", function() { searchTerm = this.value.toLowerCase().trim(); render(); });
+document.querySelectorAll(".filter-btn").forEach(btn => btn.addEventListener("click", function() {
+  document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+  this.classList.add("active"); activeFilter = this.dataset.cat; render();
+}));
+render();
+</script>
+</body>
+</html>
